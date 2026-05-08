@@ -257,6 +257,31 @@
       box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
       white-space: nowrap;
     }
+
+    .btn-app-disabled,
+    .btn-app:disabled {
+      background: #d1d5db !important;
+      border-color: #c4c9d1 !important;
+      color: #6b7280 !important;
+      cursor: not-allowed !important;
+      transform: none !important;
+      box-shadow: none !important;
+      opacity: 1 !important;
+    }
+
+    .btn-app-disabled img,
+    .btn-app:disabled img {
+      opacity: 0.6;
+    }
+
+    .thaid-warning {
+      display: none;
+      margin-top: -4px;
+      font-size: 13px;
+      color: #6b7280;
+      text-align: center;
+      font-family: Montserrat-Regular;
+    }
   </style>
   <script src="axios.min.js"></script>
   <script src="jquery.min.js"></script>
@@ -327,10 +352,11 @@
                 <img src="./images/mymoph-v8-go-green.png" alt="MyMOPH logo" height="30">
                 <span class="btn-app-label">MyMOPH</span>
               </button>
-              <button class="btn-app btn-app-with-logo" type="button" onclick="goToThaiD()">
+              <button id="btnThaiD" class="btn-app btn-app-with-logo" type="button" onclick="goToThaiD()">
                 <img src="./images/ThaID.png" alt="ThaID logo" height="30">
                 <span class="btn-app-label">ThaID</span>
               </button>
+              <div id="thaidWarning" class="thaid-warning">หากต้องการใช้งาน thaid กรุณาเปิดด้วยเบราว์เซอร์</div>
               <button id="btnShowUsernamePassword" class="btn-app btn-login-toggle" type="button" onclick="showUsernamePasswordLogin()">
                 Login ด้วย Username/Password
               </button>
@@ -662,6 +688,34 @@
     const params = new Proxy(new URLSearchParams(window.location.search), {
       get: (searchParams, prop) => searchParams.get(prop),
     });
+
+    function isCaptivePortalContext() {
+      const ua = (navigator.userAgent || "").toLowerCase();
+      const isCaptiveUa = ua.includes("captivenetworksupport") || ua.includes("captiveportallogin");
+      const isCaptiveFlag = params.cp === "1";
+      return isCaptiveUa || isCaptiveFlag;
+    }
+
+    function applyThaiDButtonState() {
+      const thaidButton = document.getElementById("btnThaiD");
+      const warning = document.getElementById("thaidWarning");
+      if (!thaidButton || !warning) {
+        return;
+      }
+
+      if (isCaptivePortalContext()) {
+        thaidButton.disabled = true;
+        thaidButton.classList.add("btn-app-disabled");
+        warning.style.display = "block";
+      } else {
+        thaidButton.disabled = false;
+        thaidButton.classList.remove("btn-app-disabled");
+        warning.style.display = "none";
+      }
+    }
+
+    applyThaiDButtonState();
+
     if (params.status) {
       if (params.status == 'FAILED') {
         console.log('failed');
