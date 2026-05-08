@@ -691,9 +691,25 @@
 
     function isCaptivePortalContext() {
       const ua = (navigator.userAgent || "").toLowerCase();
-      const isCaptiveUa = ua.includes("captivenetworksupport") || ua.includes("captiveportallogin");
+      const captiveUaTokens = [
+        "captivenetworksupport",
+        "captiveportallogin",
+        "captiveportal",
+        "wispr",
+        "hotspot-detect",
+        "nehotspothelper"
+      ];
+      const isCaptiveUa = captiveUaTokens.some(function (token) {
+        return ua.includes(token);
+      });
+      const isIosWebViewLike = /iphone|ipad|ipod/.test(ua)
+        && ua.includes("applewebkit")
+        && ua.includes("mobile/")
+        && !ua.includes("version/")
+        && !ua.includes("crios")
+        && !ua.includes("fxios");
       const isCaptiveFlag = params.cp === "1";
-      return isCaptiveUa || isCaptiveFlag;
+      return isCaptiveUa || isIosWebViewLike || isCaptiveFlag;
     }
 
     function applyThaiDButtonState() {
